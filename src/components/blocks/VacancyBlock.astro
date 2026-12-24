@@ -5,7 +5,9 @@ import { fetchVacancies, buildVacancySlug } from '../../vacancies.mjs'
 import { fetchUploads, uploads } from '../../datocms.mjs'
 await fetchUploads()
 const { content, locale } = Astro.props
-let vacancies = await fetchVacancies()
+const feed = await fetchVacancies()
+const vacancies = feed ?? []
+const showInterestForm = feed !== null && (content.alwaysShowInterestForm || vacancies.length === 0)
 
 // Sort vacancies to put remote positions at the top
 vacancies.sort((a, b) => {
@@ -27,10 +29,14 @@ function getVacancyImage(vacancy) {
 }
 ---
 
-<script is:inline src="https://vacancies.lifepluslearning.com/vendor/embed/script.js"></script>
-<script is:inline>
-  initInterestForm('interest_form')
-</script>
+{feed === null &&
+  <div class="py-12" id="listing">
+    <Container>
+      <BlockTitle content={content} />
+      <p class="prose lg:prose-lg">Job listings are temporarily unavailable. Please check back later.</p>
+    </Container>
+  </div>
+}
 
 {vacancies.length > 0 &&
   <div class="pt-12 pb-20" id="listing">
@@ -75,11 +81,15 @@ function getVacancyImage(vacancy) {
   </div>
 }
 
-{(content.alwaysShowInterestForm || vacancies.length === 0) &&
-<>
-  <Container>
-    {content.formContent && <div set:html={content.formContent} class={`prose lg:prose-lg mx-auto max-w-md md:w-3/4 mb-6 pt-12`}></div>}
-  </Container>
-  <iframe src="https://vacancies.lifepluslearning.com/interest?embed=1&recruitment_source_id=1" frameborder="0" class="border-none w-full min-h-[800px]" id="interest_form"></iframe>
-</>
+{showInterestForm &&
+  <>
+    <script is:inline src="https://vacancies.lifepluslearning.com/vendor/embed/script.js"></script>
+    <script is:inline>
+      initInterestForm('interest_form')
+    </script>
+    <Container>
+      {content.formContent && <div set:html={content.formContent} class={`prose lg:prose-lg mx-auto max-w-md md:w-3/4 mb-6 pt-12`}></div>}
+    </Container>
+    <iframe src="https://vacancies.lifepluslearning.com/interest?embed=1&recruitment_source_id=1" frameborder="0" class="border-none w-full min-h-[800px]" id="interest_form"></iframe>
+  </>
 }

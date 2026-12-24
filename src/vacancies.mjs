@@ -1,31 +1,73 @@
+// An unavailable service is different from a healthy feed with no open roles.
+// Only the latter can serve the embedded interest form.
+async function requestVacancies(url, options = {}) {
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: AbortSignal.timeout(5000),
+      redirect: 'error',
+    })
+    if (!response.ok) {
+      console.warn(`[vacancies] HTTP ${response.status}. Skipping vacancy content.`)
+      return null
+    }
+
+    const records = await response.json()
+    if (!Array.isArray(records) || !records.every(v => v && typeof v === 'object' && !Array.isArray(v))) {
+      throw new TypeError('Invalid vacancy feed')
+    }
+    return records
+  } catch (error) {
+    // Never log response bodies or authorization headers.
+    console.warn(`[vacancies] Feed unavailable (${error.name}). Skipping vacancy content.`)
+    return null
+  }
+}
+
 export async function fetchVacancies(body = {
   visibility: ['public', 'corp'],
   unfilled: true,
 }) {
-  return fetch(`${import.meta.env.VMS_URL || process.env.VMS_URL}/api/vacancies`, {
+  const url = import.meta.env?.VMS_URL || process.env.VMS_URL
+  const token = import.meta.env?.VMS_TOKEN || process.env.VMS_TOKEN
+  if (!url || !token) {
+    console.warn('[vacancies] Missing configuration. Skipping vacancy content.')
+    return null
+  }
+  const records = await requestVacancies(`${url}/api/vacancies`, {
     method: 'post',
     headers: {
       'Content-type': 'application/json',
       'Accept': 'application/json',
-      'Authorization': `Bearer ${import.meta.env.VMS_TOKEN || process.env.VMS_TOKEN}`,
+      'Authorization': `Bearer ${token}`,
     },
-    body: JSON.stringify(body)
-  }).then(res => res.json())
+    body: JSON.stringify(body),
+  })
+  if (!records) return null
+  const listings = records.filter(v =>
+    typeof v.slug === 'string' && v.slug.trim() &&
+    (v.location == null || typeof v.location === 'string') &&
+    (v.entity?.short_name == null || typeof v.entity.short_name === 'string')
+  )
+  if (records.length && !listings.length) {
+    console.warn('[vacancies] No usable vacancy records. Skipping vacancy content.')
+    return null
+  }
+  return listings
 }
 
 export async function fetchPublicVacancies(body = {
   visibility: ['public'],
   unfilled: true,
 }) {
-  return fetch(`${import.meta.env.VMS_URL || process.env.VMS_URL}/api/vacancies`, {
-    method: 'post',
-    headers: {
-      'Content-type': 'application/json',
-      'Accept': 'application/json',
-      'Authorization': `Bearer ${import.meta.env.VMS_TOKEN || process.env.VMS_TOKEN}`,
-    },
-    body: JSON.stringify(body)
-  }).then(res => res.json())
+  return (await fetchVacancies(body)) ?? []
+}
+
+export async function fetchEntityVacancies(id) {
+  const url = new URL('https://vacancies.lifepluslearning.com/api/public-vacancies')
+  url.search = new URLSearchParams({ entity: id, on_corp_website: true, unfilled: true })
+  const records = await requestVacancies(url)
+  return records?.filter(v => typeof v.page_url === 'string' && /^https:\/\//i.test(v.page_url)) ?? []
 }
 
 export function createSlug(str) {

@@ -5,7 +5,9 @@ import ArrowLeftIcon from './icons/ArrowLeftIcon.vue'
 import ExternalLinkIcon from './icons/ExternalLinkIcon.vue'
 import Image from './Image.vue'
 import Vacancies from './Vacancies.vue'
+import { fetchEntityVacancies } from '../vacancies.mjs'
 const { content, pad } = Astro.props
+const vacancies = content.vacancyId ? await fetchEntityVacancies(content.vacancyId) : []
 const sizes = {
   small: 'prose-sm',
   normal: 'prose lg:prose-lg',
@@ -35,7 +37,7 @@ const sizes = {
         {content.content && <div set:html={content.content} class={`mt-5 prose pb-8 font-serif ${sizes[content.contentSize] || sizes.large} ${pad ? 'pr-16 rtl:pl-16' : ''}`}></div>}
       </div>
 
-      {content.vacancyId && <Vacancies id={content.vacancyId} />}
+      {vacancies.length > 0 && <Vacancies vacancies={vacancies} />}
 
       {content.illustration &&
         <div class="absolute z-0 bottom-0 ltr:right-0 rtl:left-0 rtl:-scale-x-100 py-5 px-5 flex justify-end">
