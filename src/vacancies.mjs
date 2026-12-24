@@ -24,7 +24,7 @@ async function requestVacancies(url, options = {}) {
   }
 }
 
-export async function fetchVacancies(body = {
+async function fetchVacancies(body = {
   visibility: ['public', 'corp'],
   unfilled: true,
 }) {
@@ -56,11 +56,26 @@ export async function fetchVacancies(body = {
   return listings
 }
 
-export async function fetchPublicVacancies(body = {
-  visibility: ['public'],
-  unfilled: true,
-}) {
-  return (await fetchVacancies(body)) ?? []
+// The listing, detail and application pages must agree even during an
+// intermittent outage. Keep one result per static build, including failures.
+let buildSnapshot
+export function getVacancySnapshot() {
+  if (import.meta.env?.DEV) return loadVacancySnapshot()
+  return buildSnapshot ??= loadVacancySnapshot()
+}
+
+async function loadVacancySnapshot() {
+  const offline = { listings: null, publicVacancies: [], externalVacancies: [], externalApplications: [] }
+  const publicVacancies = await fetchVacancies({ visibility: ['public'], unfilled: true })
+  if (!publicVacancies) return offline
+
+  const [listings, externalVacancies, externalApplications] = await Promise.all([
+    fetchVacancies(),
+    fetchVacancies({ visibility: 'external' }),
+    fetchVacancies({ visibility: 'external', unfilled: true }),
+  ])
+  if (!listings || !externalVacancies || !externalApplications) return offline
+  return { listings, publicVacancies, externalVacancies, externalApplications }
 }
 
 export async function fetchEntityVacancies(id) {

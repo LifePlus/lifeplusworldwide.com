@@ -1,6 +1,6 @@
 ---
 import random from 'just-random';
-import { fetchPublicVacancies, buildVacancySlug } from '../vacancies.mjs';
+import { getVacancySnapshot, buildVacancySlug } from '../vacancies.mjs';
 import { fetchLocales, setCurrentLocale, fetchUploads, getRandomImage } from '../datocms.mjs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TopNav from '../components/TopNav.astro';
@@ -15,8 +15,7 @@ setCurrentLocale(locale);
 
 export async function getStaticPaths() {
   const locales = await fetchLocales();
-  const publicVacancies = await fetchPublicVacancies();
-  const externalVacancies = await fetchPublicVacancies({ visibility: 'external', unfilled: true })
+  const { publicVacancies, externalApplications: externalVacancies } = await getVacancySnapshot();
 
   const vacancyMapper = (vacancy, locale = '') => {
     const prefix = locale === 'en' ? '' : `/${locale}`;

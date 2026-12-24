@@ -1,12 +1,12 @@
 ---
 import Container from '../Container.vue'
 import BlockTitle from '../BlockTitle.astro'
-import { fetchVacancies, buildVacancySlug } from '../../vacancies.mjs'
+import { getVacancySnapshot, buildVacancySlug } from '../../vacancies.mjs'
 import { fetchUploads, uploads } from '../../datocms.mjs'
 await fetchUploads()
 const { content, locale } = Astro.props
-const feed = await fetchVacancies()
-const vacancies = feed ?? []
+const { listings: feed } = await getVacancySnapshot()
+const vacancies = feed?.slice() ?? []
 const showInterestForm = feed !== null && (content.alwaysShowInterestForm || vacancies.length === 0)
 
 // Sort vacancies to put remote positions at the top

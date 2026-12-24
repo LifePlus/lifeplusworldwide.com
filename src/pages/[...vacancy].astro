@@ -1,6 +1,6 @@
 ---
 import shuffle from 'just-shuffle'
-import { fetchPublicVacancies, buildVacancySlug, buildApplyUrl } from '../vacancies.mjs'
+import { getVacancySnapshot, buildVacancySlug, buildApplyUrl } from '../vacancies.mjs'
 import { fetchLocales, setCurrentLocale, fetchUploads, getRandomImage } from '../datocms.mjs'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import TopNav from '../components/TopNav.astro'
@@ -13,9 +13,8 @@ await fetchUploads()
 
 export async function getStaticPaths() {
   const locales = await fetchLocales()
-  const publicVacancies = await fetchPublicVacancies()
-  // External vacancies have pages to view, but aren't listed publicly
-  const externalVacancies = await fetchPublicVacancies({ visibility: 'external' })
+  // External vacancies have pages to view, but are not listed publicly.
+  const { publicVacancies, externalVacancies } = await getVacancySnapshot()
   const vacancyMapper = (vacancy, locale = '') => ({
     params: {
       vacancy: buildVacancySlug(vacancy, locale),
