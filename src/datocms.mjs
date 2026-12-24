@@ -1,6 +1,7 @@
 import random from 'just-random'
 
-const pagesQuery = locale => `query PagesQuery {
+const pageBatchSize = 20
+const pagesQuery = (locale, skip) => `query PagesQuery {
   _site {
     faviconMetaTags {
       tag
@@ -8,6 +9,8 @@ const pagesQuery = locale => `query PagesQuery {
     }
   }
   allPages(
+    first: ${pageBatchSize}
+    skip: ${skip}
     locale: ${locale}
     fallbackLocales: [en]
   ) {
@@ -704,14 +707,32 @@ const makeRequest = async query => {
     headers: {
       'Content-type': 'application/json',
       'Accept': 'application/json',
-      'Authorization': `Bearer ${import.meta.env.DATOCMS_KEY || process.env.DATOCMS_KEY}`,
+      'Authorization': `Bearer ${import.meta.env?.DATOCMS_KEY || process.env.DATOCMS_KEY}`,
     },
     body: JSON.stringify({ query })
   }).then(res => res.json())
 }
 
-export function fetchPages(locale = 'en') {
-  return makeRequest(pagesQuery(locale))
+export async function fetchPages(locale = 'en') {
+  // A partial collection would silently remove published routes from the site.
+  const pages = new Map()
+  while (true) {
+    const result = await makeRequest(pagesQuery(locale, pages.size))
+    const batch = result.data?.allPages
+    if (result.errors?.length || !Array.isArray(batch)) {
+      throw new Error(`Could not load DatoCMS pages at offset ${pages.size}`)
+    }
+    for (const page of batch) {
+      if (!page?.id || pages.has(page.id)) {
+        throw new Error('Missing or repeated DatoCMS page ID during pagination')
+      }
+      pages.set(page.id, page)
+    }
+    if (batch.length < pageBatchSize) {
+      result.data.allPages = [...pages.values()]
+      return result
+    }
+  }
 }
 
 let menuCache = {}
