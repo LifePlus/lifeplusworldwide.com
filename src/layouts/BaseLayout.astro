@@ -53,7 +53,7 @@ const dir = locale === 'ar' ? 'rtl' : 'ltr'
 
     if (scrollButton) {
       document.getElementById('scroll-button').addEventListener('click', function () {
-        const offset = parseFloat(document.getElementById('top-nav').getAttribute('data-offset'))
+        const offset = document.getElementById('top-nav').offsetHeight
         window.lifePlusScroll(document.getElementById('section-2').offsetTop + offset)
       })
     }
