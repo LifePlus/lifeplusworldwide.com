@@ -37,7 +37,9 @@ const timezoneList = [
   {Astro.url.pathname.replace(/\/?$/, '/') !== noticePath &&
     <a
       href={noticePath}
-      class="block bg-brand-primary px-3 py-1 text-center [text-wrap:balance] text-sm font-medium text-white underline underline-offset-2 hover:bg-brand-mauve focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+      class="block bg-brand-primary px-3 py-1 text-center [text-wrap:balance] text-sm font-medium text-white underline underline-offset-2
+        hover:bg-brand-base hover:text-brand-primary selection:bg-black selection:text-brand-base
+        focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current"
     >
       LifePlus Visitor Registration System notification
     </a>
