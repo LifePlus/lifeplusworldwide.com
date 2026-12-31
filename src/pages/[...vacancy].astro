@@ -1,4 +1,7 @@
 ---
+import ArrowBackOutlineIcon from '../assets/ionicons/arrow-back-outline.svg'
+import ArrowForwardCircleIcon from '../assets/ionicons/arrow-forward-circle.svg'
+import ArrowForwardOutlineIcon from '../assets/ionicons/arrow-forward-outline.svg'
 import shuffle from 'just-shuffle'
 import { getVacancySnapshot, buildVacancySlug, buildApplyUrl } from '../vacancies.mjs'
 import { fetchLocales, setCurrentLocale, fetchUploads, getRandomImage } from '../datocms.mjs'
@@ -106,8 +109,7 @@ const description = vacancy.entity?.name
               <div class="lg:w-3/4 lg:pe-4 lg:mt-12 mt-4 mb-4 lg:mb-0">
                 <a href="/careers#listing?utm_source=career+listing&utm_content=aside+back" class="group inline-flex items-center text-brand-primary group mb-4">
                   <span class="w-8 h-8 flex items-center justify-center rounded-full bg-brand-primary transition ltr:group-hover:-translate-x-2 rtl:group-hover:translate-x-2">
-                    <ion-icon class="rtl:hidden w-4 h-4 text-white" name="arrow-back-outline"></ion-icon>
-                    <ion-icon class="ltr:hidden w-4 h-4 text-white" name="arrow-forward-outline"></ion-icon>
+                    <ArrowBackOutlineIcon class="rtl:rotate-180 w-4 h-4 text-white" fill="currentColor" aria-hidden="true" />
                   </span>
                   <span class="text-sm ms-4 font-medium">Back to careers</span>
                 </a>
@@ -121,7 +123,7 @@ const description = vacancy.entity?.name
                         <p class="text-lg font-medium">{related.display}</p>
                         <a href={`${buildVacancySlug(related, locale)}?utm_content=other+openings`} class="group text-sm text-brand-primary font-medium inline-flex items-center">
                           <span>View</span>
-                          <ion-icon class="w-4 h-4 ms-1.5 transition ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" name="arrow-forward-circle"></ion-icon>
+                          <ArrowForwardCircleIcon class="w-4 h-4 ms-1.5 transition ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" fill="currentColor" aria-hidden="true" />
                         </a>
                       </li>
                     ))}
@@ -163,8 +165,7 @@ const description = vacancy.entity?.name
                       <h4 class="text-2xl md:text-4xl leading-[2.5rem] md:leading-[3rem] text-brand-primary">Apply</h4>
                       <span>
                         <div class="h-6 w-6 md:w-8 md:h-8 flex items-center justify-center rounded-full bg-brand-primary text-white transition-transform group-hover:translate-x-2 rtl:group-hover:-translate-x-2 duration-200">
-                          <ion-icon class="w-4 md:w-5 h-4 md:h-5 rtl:hidden md flip-rtl hydrated" role="img" name="arrow-forward-outline"></ion-icon>
-                          <ion-icon class="w-4 md:w-5 h-4 md:h-5 hidden rtl:block md flip-rtl hydrated" role="img" name="arrow-back-outline"></ion-icon>
+                          <ArrowForwardOutlineIcon class="w-4 md:w-5 h-4 md:h-5 rtl:rotate-180" fill="currentColor" aria-hidden="true" />
                         </div>
                       </span>
                     </a>
@@ -175,8 +176,7 @@ const description = vacancy.entity?.name
                       <h4 class="text-2xl md:text-4xl leading-[2.5rem] md:leading-[3rem] text-brand-primary">Learn more</h4>
                       <span>
                         <div class="h-6 w-6 md:w-8 md:h-8 flex items-center justify-center rounded-full bg-brand-primary text-white transition-transform group-hover:translate-x-2 rtl:group-hover:-translate-x-2 duration-200">
-                          <ion-icon class="w-4 md:w-5 h-4 md:h-5 rtl:hidden md flip-rtl hydrated" role="img" name="arrow-forward-outline"></ion-icon>
-                          <ion-icon class="w-4 md:w-5 h-4 md:h-5 hidden rtl:block md flip-rtl hydrated" role="img" name="arrow-back-outline"></ion-icon>
+                          <ArrowForwardOutlineIcon class="w-4 md:w-5 h-4 md:h-5 rtl:rotate-180" fill="currentColor" aria-hidden="true" />
                         </div>
                       </span>
                     </a>

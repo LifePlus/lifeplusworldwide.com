@@ -1,4 +1,5 @@
 const { validateEmail, validateLength } = require("./validations")
+const { limits, schools, years } = require('../../src/contact-options.json')
 const postmark = require('postmark')
 
 const autoReply = `<p>Greetings,</p>
@@ -28,91 +29,106 @@ const validateDateOfBirth = (ctx, str) => {
   }
 }
 
-exports.handler = (event, context, callback) => {
+const recipients = {
+  'Career opportunities': 'brittany.west@lifeplusworldwide.com,justin.flint@lifeplusworldwide.com',
+  'Partner with LifePlus': 'brittany.west@lifeplusworldwide.com,rachel.scroggins@lifeplusworldwide.com',
+  'Making a donation': 'giving@lifeplusworldwide.com',
+  'Student records request': 'records@lifeplusworldwide.com',
+}
+
+const sender = 'notifications@lifeplusworldwide.com'
+const response = (statusCode, message, headers = {}) => ({
+  statusCode,
+  headers: {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...headers,
+  },
+  body: JSON.stringify({ message }),
+})
+
+function parseInquiry(event) {
   const body = JSON.parse(event.body)
-
-  // Validate some stuff
-  try {
-    validateLength(`Name`, body.name, 3, 50)
-  } catch (e) {
-    return callback(null, {
-      statusCode: 403,
-      body: e.message
-    })
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new TypeError('Invalid inquiry')
   }
 
-  try {
-    validateLength(`Question`, body.question, 3, 50)
-  } catch (e) {
-    return callback(null, {
-      statusCode: 403,
-      body: e.message
-    })
+  validateLength('Name', body.name, 3, 50)
+  validateLength('Question', body.question, 3, 50)
+  validateEmail('Email', body.email)
+  validateLength('Phone', body.phone ?? '', limits.phone)
+  validateLength('Message', body.message ?? '', limits.message)
+  if (!body.name.trim() || !Object.hasOwn(recipients, body.question)) {
+    throw new TypeError('Invalid inquiry')
   }
 
-  try {
-    validateEmail(`Email`, body.email)
-  } catch (e) {
-    return callback(null, {
-      statusCode: 403,
-      body: e.message
-    })
+  const fields = {
+    Name: body.name,
+    Question: body.question,
+    Email: body.email,
+    Phone: body.phone || 'None provided',
+    Message: body.message || 'None provided',
   }
-
   if (body.question === 'Student records request') {
-    try {
-      validateDateOfBirth(`Date of Birth`, body.dob)
-    } catch (e) {
-      return callback(null, {
-        statusCode: 403,
-        body: e.message
-      })
+    if (typeof body.school !== 'string' || !Object.hasOwn(schools, body.school) || !years.includes(body.years)) {
+      throw new TypeError('Invalid attendance details')
     }
+    validateDateOfBirth('Date of Birth', body.dob)
+    fields.School = body.school
+    fields['Years Attended'] = body.years
+    fields['Date of Birth'] = body.dob
+  }
+  return fields
+}
+
+function escapeText(text) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+exports.handler = async event => {
+  if (event.httpMethod !== 'POST') {
+    return response(405, 'Method not allowed', { Allow: 'POST' })
+  }
+  const contentType = event.headers?.['content-type'] ?? event.headers?.['Content-Type']
+  if (typeof contentType !== 'string' || contentType.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return response(415, 'Expected JSON')
   }
 
-  const postmarkClient = new postmark.ServerClient(process.env.POSTMARK_KEY)
-
-  const addressses = {
-    'Career opportunities': 'brittany.west@lifeplusworldwide.com,justin.flint@lifeplusworldwide.com',
-    'Partner with LifePlus': 'brittany.west@lifeplusworldwide.com,rachel.scroggins@lifeplusworldwide.com',
-    // 'US Employment': 'justin.flint@lifeplusworldwide.com',
-    'Making a donation': 'giving@lifeplusworldwide.com',
-    'Student records request': 'records@lifeplusworldwide.com',
-  }
-
+  let fields
   try {
-    Promise.all([
-      // There was a post to RC here, but it's retired now
-
-      postmarkClient.sendEmail({
-        from: 'notifications@lifeplusworldwide.com',
-        to: addressses[body.question] || 'justin.flint@lifeplusworldwide.com',
-        subject: `[LifePlus] Contact Form Submission`,
-        htmlBody: `<p><strong>Name:</strong><br>${body.name}</p>
-          <p><strong>Question:</strong><br>${body.question}</p>
-          <p><strong>Email:</strong><br>${body.email}</p>
-          <p><strong>Phone:</strong><br>${body.phone || 'None provided'}</p>
-          <p><strong>Message:</strong><br>${body.message || 'None provided'}</p>
-          ${body.question === 'Student records request' ? `<p><strong>School:</strong> ${body.school || 'None provided'}</p>` : ''}
-          ${body.question === 'Student records request' ? `<p><strong>Years Attended:</strong> ${body.years || 'None provided'}</p>` : ''}
-          ${body.question === 'Student records request' ? `<p><strong>Date of Birth:</strong> ${body.dob || 'None provided'}</p>` : ''}`
-      }),
-      postmarkClient.sendEmail({
-        from: 'notifications@lifeplusworldwide.com',
-        to: body.email,
-        subject: `We got your message`,
-        htmlBody: autoReply
-      })
-    ]).then(() => {
-      callback(null, {
-        statusCode: 200,
-        body: ''
-      })
-    })
-  } catch (e) {
-    callback(null, {
-      statusCode: 200,
-      body: ''
-    })
+    fields = parseInquiry(event)
+  } catch {
+    return response(400, 'Invalid request')
   }
+
+  let client
+  try {
+    client = new postmark.ServerClient(process.env.POSTMARK_KEY)
+    await client.sendEmail({
+      From: sender,
+      To: recipients[fields.Question],
+      Subject: '[LifePlus] Contact Form Submission',
+      HtmlBody: Object.entries(fields)
+        .map(([label, value]) => `<p><strong>${label}:</strong><br>${escapeText(value)}</p>`)
+        .join('\n'),
+    })
+  } catch {
+    // Provider exceptions may contain contact details. Never log the payload.
+    console.error('Contact form delivery failed')
+    return response(502, 'Unable to send your inquiry')
+  }
+
+  // A failed receipt must not prompt a duplicate submission to staff.
+  try {
+    await client.sendEmail({
+      From: sender,
+      To: fields.Email,
+      Subject: 'We got your message',
+      HtmlBody: autoReply,
+    })
+  } catch {
+    console.error('Contact form acknowledgement failed')
+  }
+  return response(200, 'Inquiry received')
 }

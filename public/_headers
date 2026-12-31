@@ -1,2 +1,10 @@
+/*
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://cdn.usefathom.com https://use.typekit.net https://atlas.microsoft.com https://vacancies.lifepluslearning.com; connect-src 'self' https://cdn.usefathom.com https://*.atlas.microsoft.com https://atlas.microsoft.com https://performance.typekit.net; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://atlas.microsoft.com; font-src 'self' data: https://fonts-cdn.lifepluslearning.com https://use.typekit.net; img-src 'self' data: blob: https://www.datocms-assets.com https://*.atlas.microsoft.com https://atlas.microsoft.com https://p.typekit.net; media-src 'self' https://www.datocms-assets.com; frame-src 'self' https://vacancies.lifepluslearning.com https://player.vimeo.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 /fonts/*
   Access-Control-Allow-Origin: *

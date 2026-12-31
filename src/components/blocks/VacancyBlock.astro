@@ -1,4 +1,5 @@
 ---
+import ArrowForwardOutlineIcon from '../../assets/ionicons/arrow-forward-outline.svg'
 import Container from '../Container.vue'
 import BlockTitle from '../BlockTitle.astro'
 import { getVacancySnapshot, buildVacancySlug } from '../../vacancies.mjs'
@@ -67,8 +68,7 @@ function getVacancyImage(vacancy) {
                 <h4 class="text-2xl md:text-4xl leading-[2.5rem] md:leading-[3rem] text-brand-primary">Apply</h4>
                 <span>
                   <div class="h-6 w-6 md:w-8 md:h-8 flex items-center justify-center rounded-full bg-brand-primary text-white transition-transform group-hover:translate-x-2 rtl:group-hover:-translate-x-2 duration-200">
-                    <ion-icon class="w-4 md:w-5 h-4 md:h-5 rtl:hidden md flip-rtl hydrated" role="img" name="arrow-forward-outline"></ion-icon>
-                    <ion-icon class="w-4 md:w-5 h-4 md:h-5 hidden rtl:block md flip-rtl hydrated" role="img" name="arrow-back-outline"></ion-icon>
+                    <ArrowForwardOutlineIcon class="w-4 md:w-5 h-4 md:h-5 rtl:rotate-180" fill="currentColor" aria-hidden="true" />
                   </div>
                 </span>
               </a>

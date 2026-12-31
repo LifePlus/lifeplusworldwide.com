@@ -1,0 +1,13 @@
+{
+  "limits": { "phone": 50, "message": 5000 },
+  "schools": {
+    "TIS": "Tianjin International School",
+    "ISW": "International School of Wuxi",
+    "ISQ": "International School of Qingdao",
+    "WYIS": "Wuhan Yangtze International School",
+    "CDIS": "Chengdu International School",
+    "YHIS": "Yantai Huasheng International School",
+    "TWS-RAK": "The Wellspring Private School"
+  },
+  "years": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12+"]
+}
